@@ -90,8 +90,20 @@ test("renders 24 status-driven windows after an authenticated calendar response"
   await page.goto("/");
 
   await expect(
-    page.getByRole("heading", { name: "Kalendarz Adwentowy" }),
+    page.getByRole("heading", { name: "Kalendarz adwentowy dla Kasi" }),
   ).toBeVisible();
+  await expect(
+    page.getByText(
+      "24 prezenty małe i duże, odkrywaj je po kolei każdego dnia kochanie",
+    ),
+  ).toBeVisible();
+  await expect(
+    page.getByText("Grudniowy czas niespodzianek"),
+  ).toHaveCount(0);
+  await expect(
+    page.getByText("Cierpliwość też jest częścią magii."),
+  ).toHaveCount(0);
+  await expect(page.locator(".calendar-footnote")).toHaveCount(0);
   await expect(page.getByTestId("calendar-day")).toHaveCount(24);
   await expect(
     page.getByRole("button", { name: "Dzień 1, dostępne do otwarcia" }),

@@ -222,13 +222,10 @@ export function HomeExperience() {
         <>
           <header className="calendar-header">
             <div className="calendar-header-copy">
-              <p className="eyebrow">
-                <Sparkles aria-hidden="true" size={14} />
-                Grudniowy czas niespodzianek
-              </p>
-              <h1>Kalendarz Adwentowy</h1>
+              <h1>Kalendarz adwentowy dla Kasi</h1>
               <p className="calendar-intro">
-                24 małe chwile radości. Odkrywaj je we własnym, spokojnym rytmie.
+                24 prezenty małe i duże, odkrywaj je po kolei każdego dnia
+                kochanie
               </p>
             </div>
             <button
@@ -252,9 +249,11 @@ export function HomeExperience() {
               onOpenDay={openDay}
             />
           </section>
-          <p className="calendar-footnote" aria-live="polite">
-            {pageError || "Cierpliwość też jest częścią magii."}
-          </p>
+          {pageError ? (
+            <p className="calendar-footnote" aria-live="polite">
+              {pageError}
+            </p>
+          ) : null}
           <AnimatePresence>
             {gift ? (
               <GiftRevealModal gift={gift} onClose={() => setGift(null)} />
