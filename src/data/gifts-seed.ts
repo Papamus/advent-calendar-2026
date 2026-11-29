@@ -36,7 +36,7 @@ function createPlaceholderSvg(dayNumber: number): string {
   const dayLabel = dayNumber.toString().padStart(2, "0");
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 320" role="img" aria-label="Placeholder prezentu ${dayLabel}">
-  <rect width="240" height="320" rx="20" fill="#FFF7FC"/>
+  <rect width="240" height="320" rx="20" fill="#FFF9FD"/>
   <path d="M24 24h192v272H24z" fill="none" stroke="#754832" stroke-opacity=".55" stroke-width="2"/>
   <circle cx="120" cy="112" r="52" fill="none" stroke="#754832" stroke-opacity=".7" stroke-width="2"/>
   <path d="M120 77v70m-35-35h70" stroke="#754832" stroke-linecap="round" stroke-width="3"/>

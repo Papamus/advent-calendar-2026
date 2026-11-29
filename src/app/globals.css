@@ -2,13 +2,13 @@
 
 :root {
   color-scheme: light;
-  --background: #ce82d1;
+  --background: #f0b6f2;
   --night: #241126;
   --foreground: #241126;
   --gold: #754832;
   --gold-soft: rgba(117, 72, 50, 0.16);
   --muted: rgba(36, 17, 38, 0.74);
-  --cream: #fff7fc;
+  --cream: #fff9fd;
   --wood: #d1a782;
   --wood-shade: #c1926a;
 }
@@ -32,7 +32,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(ellipse at 50% 18%, rgba(255, 247, 252, 0.46), transparent 44%),
+    radial-gradient(ellipse at 50% 18%, rgba(255, 249, 253, 0.58), transparent 44%),
     radial-gradient(ellipse at 8% 88%, rgba(98, 53, 105, 0.2), transparent 48%),
     var(--background);
   background-attachment: fixed;
@@ -104,35 +104,67 @@ input:focus-visible {
   position: fixed;
   z-index: 0;
   inset: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.spruce {
+  position: absolute;
+  z-index: var(--spruce-depth);
+  display: block;
+  bottom: var(--spruce-bottom);
+  width: var(--spruce-width);
+  height: var(--spruce-height);
+  filter: drop-shadow(0 10px 12px rgba(36, 17, 38, 0.18));
+}
+
+.spruce-side--left {
+  left: var(--spruce-edge);
+}
+
+.spruce-side--right {
+  right: var(--spruce-edge);
+}
+
+.spruce-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.spruce-animal {
+  position: absolute;
+  top: var(--animal-top);
+  left: var(--animal-left);
+  width: var(--animal-size);
+  height: auto;
+  pointer-events: none;
+  transform-origin: bottom center;
+  animation: animal-dance var(--animal-duration) ease-in-out var(--animal-delay)
+    infinite alternate;
+  will-change: transform;
+}
+
+.snowfall {
+  position: fixed;
+  z-index: 2;
+  inset: 0;
   overflow: hidden;
   pointer-events: none;
 }
 
-.dancing-animal {
+.snowflake {
   position: absolute;
-  display: block;
-  width: var(--animal-size);
-  height: var(--animal-size);
-  animation: animal-dance var(--animal-duration) ease-in-out var(--animal-delay)
-    infinite alternate;
-  transform-origin: center;
+  top: -0.5rem;
+  left: var(--snow-x);
+  width: var(--snow-size);
+  height: var(--snow-size);
+  border-radius: 50%;
+  background: #fff;
+  opacity: var(--snow-opacity);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.65);
+  animation: snowfall var(--snow-duration) linear var(--snow-delay) infinite;
   will-change: transform;
-}
-
-.dancing-animal--left {
-  left: var(--animal-edge);
-}
-
-.dancing-animal--right {
-  right: var(--animal-edge);
-}
-
-.dancing-animal-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  user-select: none;
 }
 
 .calendar-announcement {
@@ -146,7 +178,7 @@ input:focus-visible {
   color: var(--night);
   font-size: clamp(0.65rem, 2.3vw, 0.8rem);
   text-align: center;
-  text-shadow: 0 1px 5px rgba(255, 247, 252, 0.8);
+  text-shadow: 0 1px 5px rgba(255, 249, 253, 0.8);
   pointer-events: none;
 }
 
@@ -211,7 +243,7 @@ input:focus-visible {
   padding: 0.65rem 0.85rem;
   border: 1px solid rgba(117, 72, 50, 0.3);
   border-radius: 999px;
-  background: rgba(255, 247, 252, 0.82);
+  background: rgba(255, 249, 253, 0.82);
   color: rgba(36, 17, 38, 0.82);
   cursor: pointer;
   font-size: 0.83rem;
@@ -293,7 +325,7 @@ input:focus-visible {
   white-space: normal;
   border: 1px solid rgba(117, 72, 50, 0.5);
   border-radius: 0.8rem;
-  background: rgba(255, 247, 252, 0.98);
+  background: rgba(255, 249, 253, 0.98);
   box-shadow: 0 16px 40px rgba(36, 17, 38, 0.24);
 }
 
@@ -334,7 +366,7 @@ input:focus-visible {
   );
   box-shadow:
     0 24px 70px rgba(36, 17, 38, 0.24),
-    inset 0 0 0 7px rgba(255, 247, 252, 0.24);
+    inset 0 0 0 7px rgba(255, 249, 253, 0.24);
 }
 
 .calendar-day-grid {
@@ -362,7 +394,7 @@ input:focus-visible {
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(0.85rem, 3.2vw, 1.55rem);
   font-weight: 600;
-  text-shadow: 0 2px 6px rgba(255, 247, 252, 0.45);
+  text-shadow: 0 2px 6px rgba(255, 249, 253, 0.45);
   transition:
     border-color 180ms ease,
     background 180ms ease,
@@ -377,7 +409,7 @@ input:focus-visible {
   color: var(--night);
   box-shadow:
     0 0 0 1px rgba(117, 72, 50, 0.48),
-    0 0 22px rgba(255, 247, 252, 0.55);
+    0 0 22px rgba(255, 249, 253, 0.55);
 }
 
 .calendar-window-button--opened {
@@ -391,7 +423,7 @@ input:focus-visible {
 .calendar-window-button:hover:not(:disabled),
 .calendar-window-button:focus-visible {
   border-color: rgba(117, 72, 50, 0.82);
-  background: rgba(255, 247, 252, 0.52);
+  background: rgba(255, 249, 253, 0.52);
 }
 
 .calendar-stage--fallback .calendar-window-button {
@@ -402,7 +434,7 @@ input:focus-visible {
     #e0bc9b
   );
   box-shadow:
-    inset 0 1px 0 rgba(255, 247, 252, 0.5),
+    inset 0 1px 0 rgba(255, 249, 253, 0.5),
     0 5px 12px rgba(36, 17, 38, 0.2);
 }
 
@@ -434,7 +466,7 @@ input:focus-visible {
   right: 7%;
   bottom: 8%;
   color: var(--gold);
-  filter: drop-shadow(0 1px 3px rgba(255, 247, 252, 0.85));
+  filter: drop-shadow(0 1px 3px rgba(255, 249, 253, 0.85));
 }
 
 .calendar-footnote {
@@ -452,7 +484,7 @@ input:focus-visible {
   border: 1px solid rgba(117, 72, 50, 0.24);
   border-radius: 1.5rem;
   background:
-    linear-gradient(155deg, rgba(255, 247, 252, 0.98), rgba(247, 229, 244, 0.98)),
+    linear-gradient(155deg, rgba(255, 249, 253, 0.98), rgba(247, 229, 244, 0.98)),
     var(--cream);
   box-shadow:
     0 32px 90px rgba(36, 17, 38, 0.2),
@@ -468,7 +500,7 @@ input:focus-visible {
   margin: 0 auto 1.5rem;
   border: 1px solid rgba(117, 72, 50, 0.44);
   border-radius: 50%;
-  background: rgba(206, 130, 209, 0.16);
+  background: rgba(240, 182, 242, 0.2);
   color: var(--gold);
   box-shadow: 0 0 32px rgba(117, 72, 50, 0.12);
 }
@@ -653,7 +685,7 @@ input:focus-visible {
   place-items: center;
   border: 1px solid rgba(117, 72, 50, 0.4);
   border-radius: 50%;
-  background: rgba(255, 247, 252, 0.92);
+  background: rgba(255, 249, 253, 0.92);
   color: var(--foreground);
   cursor: pointer;
 }
@@ -740,18 +772,28 @@ input:focus-visible {
   }
 }
 
+@keyframes snowfall {
+  0% {
+    transform: translate3d(0, -5vh, 0);
+  }
+
+  50% {
+    transform: translate3d(var(--snow-drift), 48vh, 0);
+  }
+
+  100% {
+    transform: translate3d(0, 105vh, 0);
+  }
+}
+
 @media (max-width: 767px) {
-  .dancing-animal {
+  .spruce {
+    width: var(--spruce-mobile-width);
+    height: var(--spruce-mobile-height);
+  }
+
+  .spruce-animal {
     width: var(--animal-mobile-size);
-    height: var(--animal-mobile-size);
-  }
-
-  .dancing-animal--left {
-    left: var(--animal-mobile-edge);
-  }
-
-  .dancing-animal--right {
-    right: var(--animal-mobile-edge);
   }
 }
 
@@ -868,5 +910,9 @@ input:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .snowfall {
+    display: none;
   }
 }

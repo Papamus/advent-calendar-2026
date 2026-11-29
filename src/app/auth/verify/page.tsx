@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MagicLinkVerification } from "@/components/MagicLinkVerification";
+import { Snowfall } from "@/components/Snowfall";
 
 export const metadata: Metadata = {
   referrer: "no-referrer",
@@ -19,8 +20,11 @@ function VerificationFallback() {
 
 export default function VerifyPage() {
   return (
-    <Suspense fallback={<VerificationFallback />}>
-      <MagicLinkVerification />
-    </Suspense>
+    <>
+      <Snowfall />
+      <Suspense fallback={<VerificationFallback />}>
+        <MagicLinkVerification />
+      </Suspense>
+    </>
   );
 }
