@@ -9,7 +9,7 @@ type SnowflakeStyle = CSSProperties & {
   "--snow-drift": string;
 };
 
-const snowflakes = Array.from({ length: 72 }, (_, index) => {
+const snowflakes = Array.from({ length: 180 }, (_, index) => {
   const drift = 12 + ((index * 11) % 34);
 
   return {

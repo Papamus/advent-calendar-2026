@@ -70,7 +70,7 @@ test("shows the neutral Magic Link confirmation after sign-in request", async ({
 
   await page.goto("/");
 
-  await expect(page.locator(".snowfall .snowflake")).toHaveCount(72);
+  await expect(page.locator(".snowfall .snowflake")).toHaveCount(180);
   await page.getByLabel("Adres e-mail").fill("guest@example.com");
   await page.getByRole("button", { name: "Wyślij link do logowania" }).click();
 
@@ -101,7 +101,7 @@ test("renders 24 status-driven windows after an authenticated calendar response"
   ).toHaveAttribute("data-day-status", "opened");
 });
 
-test("renders six snowy spruces with one dancing animal each and snowfall", async ({
+test("keeps loose animals at the sides and adds snowy spruces near the calendar", async ({
   page,
 }) => {
   await mockCalendar(page, createCalendar());
@@ -109,22 +109,25 @@ test("renders six snowy spruces with one dancing animal each and snowfall", asyn
   await page.goto("/");
 
   const spruces = page.locator(".spruce");
-  await expect(spruces).toHaveCount(6);
-  await expect(page.locator(".spruce-svg")).toHaveCount(6);
-  await expect(page.locator(".spruce-side--left")).toHaveCount(3);
-  await expect(page.locator(".spruce-side--right")).toHaveCount(3);
-  await expect(page.locator(".spruce-animal")).toHaveCount(6);
+  await expect(spruces).toHaveCount(4);
+  await expect(page.locator(".spruce-svg")).toHaveCount(4);
+  await expect(page.locator(".spruce-side--left")).toHaveCount(2);
+  await expect(page.locator(".spruce-side--right")).toHaveCount(2);
+  await expect(page.locator(".spruce-animal")).toHaveCount(4);
 
   for (const spruce of await spruces.all()) {
     await expect(spruce.locator(".spruce-animal")).toHaveCount(1);
   }
+  const looseAnimals = page.locator(".loose-animal");
+  await expect(looseAnimals).toHaveCount(18);
+  await expect(page.locator(".loose-animal--left")).toHaveCount(9);
+  await expect(page.locator(".loose-animal--right")).toHaveCount(9);
+
   for (const side of ["left", "right"]) {
     for (const animal of ["capybara", "bat", "opossum"]) {
       await expect(
-        page.locator(
-          `.spruce-side--${side} .spruce-animal[data-animal="${animal}"]`,
-        ),
-      ).toHaveCount(1);
+        page.locator(`.loose-animal--${side}[data-animal="${animal}"]`),
+      ).toHaveCount(3);
     }
   }
 
@@ -157,7 +160,7 @@ test("renders six snowy spruces with one dancing animal each and snowfall", asyn
   expect(animalStyle.originY).toBeCloseTo(animalStyle.height);
 
   const snowfall = page.locator(".snowfall");
-  await expect(snowfall.locator(".snowflake")).toHaveCount(72);
+  await expect(snowfall.locator(".snowflake")).toHaveCount(180);
   const snowStyle = await snowfall.evaluate((element) => ({
     position: getComputedStyle(element).position,
     zIndex: getComputedStyle(element).zIndex,
@@ -194,8 +197,8 @@ test("renders six snowy spruces with one dancing animal each and snowfall", asyn
       element.querySelector(".spruce-animal")!,
     ).width,
   }));
-  expect(mobileStyle.treeWidth).toBe("78px");
-  expect(mobileStyle.animalWidth).toBe("32px");
+  expect(mobileStyle.treeWidth).toBe("64px");
+  expect(mobileStyle.animalWidth).toBe("30px");
 
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect(snowfall).toBeHidden();
@@ -399,7 +402,7 @@ test("automatically verifies a Magic Link before returning home", async ({
   await expect(
     page.getByRole("heading", { name: "Link potwierdzony" }),
   ).toBeVisible();
-  await expect(page.locator(".snowfall .snowflake")).toHaveCount(72);
+  await expect(page.locator(".snowfall .snowflake")).toHaveCount(180);
   await expect(page).toHaveURL("/");
   expect(verifyRequests).toBe(1);
 });
