@@ -99,6 +99,45 @@ test("renders 24 status-driven windows after an authenticated calendar response"
   ).toHaveAttribute("data-day-status", "opened");
 });
 
+test("renders 18 dancing animal decorations responsively without intercepting input", async ({
+  page,
+}) => {
+  await mockCalendar(page, createCalendar());
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await page.goto("/");
+
+  const decorations = page.locator(".dancing-animal");
+  await expect(decorations).toHaveCount(18);
+  await expect(page.locator(".dancing-animal--left")).toHaveCount(9);
+  await expect(page.locator(".dancing-animal--right")).toHaveCount(9);
+
+  for (const animal of ["capybara", "bat", "opossum"]) {
+    await expect(
+      page.locator(`.dancing-animal-image[src="/animals/${animal}.png"]`),
+    ).toHaveCount(6);
+  }
+
+  const desktopStyle = await page.locator(".dancing-animal").first().evaluate(
+    (element) => ({
+      width: getComputedStyle(element).width,
+      animationName: getComputedStyle(element).animationName,
+      pointerEvents: getComputedStyle(element).pointerEvents,
+    }),
+  );
+  expect(parseFloat(desktopStyle.width)).toBeGreaterThanOrEqual(42);
+  expect(parseFloat(desktopStyle.width)).toBeLessThanOrEqual(56);
+  expect(desktopStyle.animationName).toBe("animal-dance");
+  expect(desktopStyle.pointerEvents).toBe("none");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobileWidth = await page
+    .locator(".dancing-animal")
+    .first()
+    .evaluate((element) => parseFloat(getComputedStyle(element).width));
+  expect(mobileWidth).toBeGreaterThanOrEqual(28);
+  expect(mobileWidth).toBeLessThanOrEqual(34);
+});
+
 test("opens a ready day, animates its door, and reveals the protected gift", async ({
   page,
 }) => {

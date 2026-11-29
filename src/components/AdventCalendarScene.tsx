@@ -46,15 +46,15 @@ function createWoodCanvas(): HTMLCanvasElement {
   }
 
   const gradient = context.createLinearGradient(0, 0, 512, 512);
-  gradient.addColorStop(0, "#865333");
-  gradient.addColorStop(0.45, "#684027");
-  gradient.addColorStop(1, "#9a6339");
+  gradient.addColorStop(0, "#e0bc9b");
+  gradient.addColorStop(0.45, "#d1a782");
+  gradient.addColorStop(1, "#c1926a");
   context.fillStyle = gradient;
   context.fillRect(0, 0, 512, 512);
 
   for (let index = 0; index < 56; index += 1) {
     const y = index * 10 + 3;
-    const shade = index % 4 === 0 ? "#482b1b" : "#c08a55";
+    const shade = index % 4 === 0 ? "#c1926a" : "#e0bc9b";
     context.strokeStyle = shade;
     context.globalAlpha = index % 4 === 0 ? 0.22 : 0.1;
     context.lineWidth = index % 5 === 0 ? 2 : 1;
@@ -65,7 +65,7 @@ function createWoodCanvas(): HTMLCanvasElement {
   }
 
   context.globalAlpha = 0.16;
-  context.strokeStyle = "#d4a36a";
+  context.strokeStyle = "#f0d7b8";
   context.lineWidth = 2;
   for (let index = 0; index < 6; index += 1) {
     const x = 70 + index * 78;
@@ -92,12 +92,12 @@ function createNumberCanvas(dayNumber: number): HTMLCanvasElement {
   context.textBaseline = "middle";
   context.font = "700 232px Georgia, 'Times New Roman', serif";
   context.lineWidth = 12;
-  context.strokeStyle = "#684027";
+  context.strokeStyle = "#754832";
   context.strokeText(String(dayNumber), 256, 260);
-  context.shadowColor = "rgba(24, 15, 8, 0.75)";
+  context.shadowColor = "rgba(36, 17, 38, 0.55)";
   context.shadowBlur = 7;
   context.shadowOffsetY = 5;
-  context.fillStyle = "#c5a059";
+  context.fillStyle = "#754832";
   context.fillText(String(dayNumber), 256, 250);
   return canvas;
 }
@@ -250,7 +250,7 @@ function Door({
         smoothness={4}
       >
         <meshStandardMaterial
-          color="#3e2619"
+          color="#754832"
           roughness={0.92}
           roughnessMap={roughness}
         />
@@ -262,8 +262,8 @@ function Door({
         smoothness={3}
       >
         <meshStandardMaterial
-          color={isUnlocked ? "#a9662e" : "#171a18"}
-          emissive={isUnlocked ? "#b66a24" : "#000000"}
+          color={isUnlocked ? "#d1a782" : "#241126"}
+          emissive={isUnlocked ? "#a9662e" : "#000000"}
           emissiveIntensity={status === "ready" ? 0.85 : status === "opened" ? 0.58 : 0}
           roughness={0.38}
         />
@@ -365,13 +365,13 @@ function Cabinet({
         <ambientLight intensity={0.75} />
         <directionalLight
           castShadow
-          color="#fff1d2"
-          intensity={2.2}
+          color="#fff7fc"
+          intensity={2.4}
           position={[-4, 7, 8]}
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
         />
-        <pointLight color="#c5a059" intensity={1.4} position={[0, 0.5, 5]} />
+        <pointLight color="#f0d7b8" intensity={1.7} position={[0, 0.5, 5]} />
 
         <RoundedBox
           args={[5.36, 6.62, 0.58]}
@@ -382,7 +382,7 @@ function Cabinet({
           receiveShadow
         >
           <meshStandardMaterial
-            color="#a56c3d"
+            color="#ffffff"
             map={textures.cabinet}
             roughnessMap={textures.roughness}
             roughness={0.8}
@@ -396,7 +396,7 @@ function Cabinet({
           smoothness={4}
           receiveShadow
         >
-          <meshStandardMaterial color="#38251a" roughness={0.9} />
+          <meshStandardMaterial color="#754832" roughness={0.9} />
         </RoundedBox>
 
         {[-2.48, 2.48].map((x) => (
@@ -409,7 +409,7 @@ function Cabinet({
             castShadow
           >
             <meshStandardMaterial
-              color="#9b6338"
+              color="#ffffff"
               map={textures.cabinet}
               roughnessMap={textures.roughness}
               roughness={0.77}
@@ -427,7 +427,7 @@ function Cabinet({
             castShadow
           >
             <meshStandardMaterial
-              color="#9b6338"
+              color="#ffffff"
               map={textures.cabinet}
               roughnessMap={textures.roughness}
               roughness={0.76}
@@ -442,7 +442,7 @@ function Cabinet({
           receiveShadow
         >
           <meshStandardMaterial
-            color="#8c5833"
+            color="#ffffff"
             map={textures.cabinet}
             roughnessMap={textures.roughness}
             roughness={0.78}
