@@ -2,12 +2,8 @@
 
 import dynamic from "next/dynamic";
 import { LockKeyhole, Sparkles } from "lucide-react";
-import { Component, useEffect, useRef, useState } from "react";
-import type {
-  ErrorInfo,
-  PointerEvent as ReactPointerEvent,
-  ReactNode,
-} from "react";
+import { Component, useEffect, useState } from "react";
+import type { ErrorInfo, ReactNode } from "react";
 import { motion } from "framer-motion";
 import type {
   CalendarDayListResponse,
@@ -23,11 +19,6 @@ interface AdventCalendar3DProps {
   days: CalendarDayListResponse;
   openingDay: number | null;
   onOpenDay: (dayNumber: number) => void | Promise<void>;
-}
-
-interface PointerPosition {
-  x: number;
-  y: number;
 }
 
 class SceneErrorBoundary extends Component<
@@ -86,7 +77,6 @@ export function AdventCalendar3D({
   const [sceneFailed, setSceneFailed] = useState(false);
   const [shakingDay, setShakingDay] = useState<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const pointerRef = useRef<PointerPosition>({ x: 0, y: 0 });
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -95,18 +85,6 @@ export function AdventCalendar3D({
 
     return () => window.cancelAnimationFrame(frame);
   }, []);
-
-  function handlePointerMove(event: ReactPointerEvent<HTMLDivElement>) {
-    const bounds = event.currentTarget.getBoundingClientRect();
-    pointerRef.current = {
-      x: ((event.clientX - bounds.left) / bounds.width - 0.5) * 2,
-      y: ((event.clientY - bounds.top) / bounds.height - 0.5) * 2,
-    };
-  }
-
-  function handlePointerLeave() {
-    pointerRef.current = { x: 0, y: 0 };
-  }
 
   function handleDayClick(dayNumber: number) {
     const day = days.find((item) => item.dayNumber === dayNumber);
@@ -132,8 +110,6 @@ export function AdventCalendar3D({
   return (
     <div
       className={`calendar-stage${showScene ? " calendar-stage--3d" : " calendar-stage--fallback"}`}
-      onPointerLeave={handlePointerLeave}
-      onPointerMove={handlePointerMove}
     >
       <div className="calendar-fallback-cabinet" aria-hidden="true">
         <div className="fallback-roof" />
@@ -141,11 +117,11 @@ export function AdventCalendar3D({
       </div>
       {showScene ? (
         <SceneErrorBoundary onError={() => setSceneFailed(true)}>
-          <AdventCalendarScene days={days} pointerRef={pointerRef} />
+          <AdventCalendarScene days={days} onDayClick={handleDayClick} />
         </SceneErrorBoundary>
       ) : null}
       <div
-        className="calendar-day-grid"
+        className={`calendar-day-grid${showScene ? " sr-only" : ""}`}
         role="group"
         aria-label="Wybierz okienko adwentowe"
       >

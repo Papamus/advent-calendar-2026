@@ -23,6 +23,36 @@ async function mockCalendar(
   );
 }
 
+async function clickCanvasDay(page: Page, dayNumber: number) {
+  const canvas = page.locator(".calendar-stage--3d canvas");
+  await expect(canvas).toBeVisible();
+  await page.waitForFunction(() => {
+    const element = document.querySelector<HTMLCanvasElement>(
+      ".calendar-stage--3d canvas",
+    );
+    return Boolean(element && element.width > 0 && element.height > 0);
+  });
+  await page.evaluate(
+    () =>
+      new Promise<void>((resolve) => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      }),
+  );
+
+  const stage = await page.locator(".calendar-stage").boundingBox();
+  if (!stage) {
+    throw new Error("The calendar scene is not visible.");
+  }
+
+  const index = dayNumber - 1;
+  const column = index % 4;
+  const row = Math.floor(index / 4);
+  await page.mouse.click(
+    stage.x + stage.width * (0.245 + column * 0.17),
+    stage.y + stage.height * (0.3 + row * 0.105),
+  );
+}
+
 test("shows the neutral Magic Link confirmation after sign-in request", async ({
   page,
 }) => {
@@ -96,9 +126,7 @@ test("opens a ready day, animates its door, and reveals the protected gift", asy
 
   await page.goto("/");
   await expect(page.getByTestId("calendar-day")).toHaveCount(24);
-  await page
-    .getByRole("button", { name: "Dzień 1, dostępne do otwarcia" })
-    .click();
+  await clickCanvasDay(page, 1);
 
   await expect(
     page.getByRole("button", { name: "Dzień 1, otwarte" }),
@@ -127,7 +155,7 @@ test("locked days show a message and never call the open endpoint", async ({
   });
 
   await page.goto("/");
-  await page.getByRole("button", { name: "Dzień 24, zamknięte" }).click();
+  await clickCanvasDay(page, 24);
 
   await expect(page.getByRole("status")).toHaveText(
     "Okienko 24 otworzy się dopiero w swoim dniu grudnia.",
@@ -146,7 +174,94 @@ test("keeps all 24 calendar buttons usable on mobile-sized screens", async ({
   await expect(page.getByTestId("calendar-day")).toHaveCount(24);
   await expect(
     page.getByRole("button", { name: "Dzień 24, zamknięte" }),
-  ).toBeInViewport();
+  ).toHaveCount(1);
+});
+
+test("keeps the calendar within desktop, tablet, and compact phone viewports", async ({
+  page,
+}) => {
+  await mockCalendar(page, createCalendar({ 1: "ready" }));
+
+  for (const viewport of [
+    { width: 1920, height: 1080 },
+    { width: 1440, height: 900 },
+    { width: 1024, height: 768 },
+    { width: 768, height: 1024 },
+    { width: 390, height: 844 },
+    { width: 320, height: 568 },
+  ]) {
+    await page.setViewportSize(viewport);
+    if (viewport.width === 1920) {
+      await page.goto("/");
+    }
+
+    await expect(page.getByTestId("calendar-day")).toHaveCount(24);
+    if (viewport.width === 1920) {
+      const stageClass = await page.locator(".calendar-stage").getAttribute("class");
+      if (stageClass?.includes("calendar-stage--3d")) {
+        await expect(page.locator(".calendar-day-grid")).toHaveClass(/sr-only/);
+      }
+    }
+
+    const dimensions = await page.evaluate(() => ({
+      viewportWidth: window.innerWidth,
+      viewportHeight: window.innerHeight,
+      documentWidth: document.documentElement.scrollWidth,
+      documentHeight: document.documentElement.scrollHeight,
+    }));
+
+    expect(dimensions.documentWidth).toBeLessThanOrEqual(
+      dimensions.viewportWidth,
+    );
+    expect(dimensions.documentHeight).toBeLessThanOrEqual(
+      dimensions.viewportHeight,
+    );
+  }
+});
+
+test("does not open a door when the pointer gesture rotates the cabinet", async ({
+  page,
+}) => {
+  let openRequests = 0;
+  await mockCalendar(page, createCalendar({ 1: "ready" }));
+  await page.route("**/api/calendar/1/open", async (route) => {
+    openRequests += 1;
+    await route.fulfill({ status: 403, json: { error: "Forbidden" } });
+  });
+
+  await page.goto("/");
+  const stage = await page.locator(".calendar-stage").boundingBox();
+  if (!stage) {
+    throw new Error("The calendar scene is not visible.");
+  }
+
+  const startX = stage.x + stage.width * 0.245;
+  const startY = stage.y + stage.height * 0.3;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 28, startY + 10, { steps: 4 });
+  await page.mouse.up();
+
+  await page.waitForTimeout(150);
+  expect(openRequests).toBe(0);
+});
+
+test("keeps the visually hidden calendar controls keyboard accessible", async ({
+  page,
+}) => {
+  await mockCalendar(page, createCalendar());
+  await page.goto("/");
+
+  const lockedDay = page.getByRole("button", {
+    name: "Dzień 24, zamknięte",
+  });
+  await lockedDay.focus();
+  await expect(lockedDay).toBeVisible();
+  await page.keyboard.press("Enter");
+
+  await expect(page.getByRole("status")).toHaveText(
+    "Okienko 24 otworzy się dopiero w swoim dniu grudnia.",
+  );
 });
 
 test("logs out and returns to the sign-in form", async ({ page }) => {
