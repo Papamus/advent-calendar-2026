@@ -3,7 +3,7 @@ import type React from "react";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Kalendarz Adwentowy",
+  title: "Kalendarz adwentowy dla Kasi",
   description: "24 grudniowe niespodzianki czekające na właściwy dzień.",
 };
 
