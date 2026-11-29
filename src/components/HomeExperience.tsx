@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { AnimatePresence } from "framer-motion";
 import { LogOut, Mail, Sparkles } from "lucide-react";
 import { AdventCalendar3D } from "@/components/AdventCalendar3D";
+import { DancingAnimals } from "@/components/DancingAnimals";
 import { GiftRevealModal } from "@/components/GiftRevealModal";
 import type {
   CalendarDayListResponse,
@@ -216,6 +217,7 @@ export function HomeExperience() {
 
   return (
     <main className="calendar-shell">
+      {view === "authenticated" ? <DancingAnimals /> : null}
       {view === "authenticated" ? (
         <>
           <header className="calendar-header">
