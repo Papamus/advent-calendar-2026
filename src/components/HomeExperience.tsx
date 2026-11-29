@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { AnimatePresence } from "framer-motion";
 import { LogOut, Mail, Sparkles } from "lucide-react";
@@ -77,6 +77,22 @@ export function HomeExperience() {
   const [gift, setGift] = useState<OpenedGiftDetails | null>(null);
   const [openingDay, setOpeningDay] = useState<number | null>(null);
   const [pageError, setPageError] = useState("");
+  const openingDayRef = useRef<number | null>(null);
+  const modalTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(false);
+
+  useEffect(() => {
+    mountedRef.current = true;
+
+    return () => {
+      mountedRef.current = false;
+      openingDayRef.current = null;
+      if (modalTimerRef.current !== null) {
+        window.clearTimeout(modalTimerRef.current);
+        modalTimerRef.current = null;
+      }
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -143,7 +159,7 @@ export function HomeExperience() {
   }
 
   async function openDay(dayNumber: number) {
-    if (openingDay !== null) {
+    if (openingDay !== null || openingDayRef.current !== null) {
       return;
     }
 
@@ -152,6 +168,7 @@ export function HomeExperience() {
       return;
     }
 
+    openingDayRef.current = dayNumber;
     setOpeningDay(dayNumber);
     setPageError("");
 
@@ -172,6 +189,10 @@ export function HomeExperience() {
         throw new Error("Otrzymano nieprawidłowe dane prezentu.");
       }
 
+      if (!mountedRef.current) {
+        return;
+      }
+
       setDays((currentDays) =>
         currentDays.map((item) =>
           item.dayNumber === dayNumber
@@ -180,19 +201,31 @@ export function HomeExperience() {
         ),
       );
 
-      if (day.status === "ready") {
-        await new Promise((resolve) => window.setTimeout(resolve, 850));
-      }
+      modalTimerRef.current = window.setTimeout(() => {
+        modalTimerRef.current = null;
+        if (!mountedRef.current) {
+          return;
+        }
 
-      setGift(payload);
+        setGift(payload);
+        openingDayRef.current = null;
+        setOpeningDay(null);
+      }, day.status === "ready" ? 550 : 200);
     } catch (error) {
-      setPageError(
-        error instanceof Error
-          ? error.message
-          : "Nie udało się otworzyć tego okienka.",
-      );
+      if (mountedRef.current) {
+        setPageError(
+          error instanceof Error
+            ? error.message
+            : "Nie udało się otworzyć tego okienka.",
+        );
+      }
     } finally {
-      setOpeningDay(null);
+      if (modalTimerRef.current === null) {
+        openingDayRef.current = null;
+        if (mountedRef.current) {
+          setOpeningDay(null);
+        }
+      }
     }
   }
 
