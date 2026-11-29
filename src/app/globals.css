@@ -110,7 +110,7 @@ input:focus-visible {
 
 .spruce {
   position: absolute;
-  z-index: var(--spruce-depth);
+  z-index: 1;
   display: block;
   bottom: var(--spruce-bottom);
   width: var(--spruce-width);
@@ -119,11 +119,11 @@ input:focus-visible {
 }
 
 .spruce-side--left {
-  left: var(--spruce-edge);
+  left: calc(clamp(0px, calc(50vw - 420px), 23vw) + var(--spruce-shift));
 }
 
 .spruce-side--right {
-  right: var(--spruce-edge);
+  right: calc(clamp(0px, calc(50vw - 420px), 23vw) + var(--spruce-shift));
 }
 
 .spruce-svg {
@@ -143,6 +143,35 @@ input:focus-visible {
   animation: animal-dance var(--animal-duration) ease-in-out var(--animal-delay)
     infinite alternate;
   will-change: transform;
+}
+
+.loose-animal {
+  position: absolute;
+  z-index: 2;
+  top: var(--animal-top);
+  display: block;
+  width: var(--animal-size);
+  height: var(--animal-size);
+  animation: animal-dance var(--animal-duration) ease-in-out var(--animal-delay)
+    infinite alternate;
+  transform-origin: center;
+  will-change: transform;
+}
+
+.loose-animal--left {
+  left: var(--animal-edge);
+}
+
+.loose-animal--right {
+  right: var(--animal-edge);
+}
+
+.loose-animal-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
 }
 
 .snowfall {
@@ -792,8 +821,29 @@ input:focus-visible {
     height: var(--spruce-mobile-height);
   }
 
+  .spruce-side--left {
+    left: calc(max(0px, calc(50vw - 160px)) + var(--spruce-mobile-shift));
+  }
+
+  .spruce-side--right {
+    right: calc(max(0px, calc(50vw - 160px)) + var(--spruce-mobile-shift));
+  }
+
   .spruce-animal {
     width: var(--animal-mobile-size);
+  }
+
+  .loose-animal {
+    width: var(--animal-mobile-size);
+    height: var(--animal-mobile-size);
+  }
+
+  .loose-animal--left {
+    left: var(--animal-mobile-edge);
+  }
+
+  .loose-animal--right {
+    right: var(--animal-mobile-edge);
   }
 }
 
