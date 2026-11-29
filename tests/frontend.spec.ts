@@ -69,6 +69,8 @@ test("shows the neutral Magic Link confirmation after sign-in request", async ({
   );
 
   await page.goto("/");
+
+  await expect(page.locator(".snowfall .snowflake")).toHaveCount(72);
   await page.getByLabel("Adres e-mail").fill("guest@example.com");
   await page.getByRole("button", { name: "Wyślij link do logowania" }).click();
 
@@ -99,43 +101,104 @@ test("renders 24 status-driven windows after an authenticated calendar response"
   ).toHaveAttribute("data-day-status", "opened");
 });
 
-test("renders 18 dancing animal decorations responsively without intercepting input", async ({
+test("renders six snowy spruces with one dancing animal each and snowfall", async ({
   page,
 }) => {
   await mockCalendar(page, createCalendar());
   await page.setViewportSize({ width: 1920, height: 1080 });
   await page.goto("/");
 
-  const decorations = page.locator(".dancing-animal");
-  await expect(decorations).toHaveCount(18);
-  await expect(page.locator(".dancing-animal--left")).toHaveCount(9);
-  await expect(page.locator(".dancing-animal--right")).toHaveCount(9);
+  const spruces = page.locator(".spruce");
+  await expect(spruces).toHaveCount(6);
+  await expect(page.locator(".spruce-svg")).toHaveCount(6);
+  await expect(page.locator(".spruce-side--left")).toHaveCount(3);
+  await expect(page.locator(".spruce-side--right")).toHaveCount(3);
+  await expect(page.locator(".spruce-animal")).toHaveCount(6);
 
-  for (const animal of ["capybara", "bat", "opossum"]) {
-    await expect(
-      page.locator(`.dancing-animal-image[src="/animals/${animal}.png"]`),
-    ).toHaveCount(6);
+  for (const spruce of await spruces.all()) {
+    await expect(spruce.locator(".spruce-animal")).toHaveCount(1);
+  }
+  for (const side of ["left", "right"]) {
+    for (const animal of ["capybara", "bat", "opossum"]) {
+      await expect(
+        page.locator(
+          `.spruce-side--${side} .spruce-animal[data-animal="${animal}"]`,
+        ),
+      ).toHaveCount(1);
+    }
   }
 
-  const desktopStyle = await page.locator(".dancing-animal").first().evaluate(
-    (element) => ({
-      width: getComputedStyle(element).width,
-      animationName: getComputedStyle(element).animationName,
-      pointerEvents: getComputedStyle(element).pointerEvents,
-    }),
-  );
-  expect(parseFloat(desktopStyle.width)).toBeGreaterThanOrEqual(42);
-  expect(parseFloat(desktopStyle.width)).toBeLessThanOrEqual(56);
-  expect(desktopStyle.animationName).toBe("animal-dance");
+  const desktopStyle = await spruces.first().evaluate((element) => ({
+    width: getComputedStyle(element).width,
+    pointerEvents: getComputedStyle(element).pointerEvents,
+  }));
+  const animalStyle = await spruces
+    .first()
+    .locator(".spruce-animal")
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      const [originX, originY] = style.transformOrigin
+        .split(" ")
+        .map(parseFloat);
+
+      return {
+        animationName: style.animationName,
+        width: parseFloat(style.width),
+        height: parseFloat(style.height),
+        originX,
+        originY,
+      };
+    });
+  expect(parseFloat(desktopStyle.width)).toBeGreaterThanOrEqual(120);
+  expect(parseFloat(desktopStyle.width)).toBeLessThanOrEqual(224);
   expect(desktopStyle.pointerEvents).toBe("none");
+  expect(animalStyle.animationName).toBe("animal-dance");
+  expect(animalStyle.originX).toBeCloseTo(animalStyle.width / 2);
+  expect(animalStyle.originY).toBeCloseTo(animalStyle.height);
+
+  const snowfall = page.locator(".snowfall");
+  await expect(snowfall.locator(".snowflake")).toHaveCount(72);
+  const snowStyle = await snowfall.evaluate((element) => ({
+    position: getComputedStyle(element).position,
+    zIndex: getComputedStyle(element).zIndex,
+    pointerEvents: getComputedStyle(element).pointerEvents,
+    animationName: getComputedStyle(
+      element.querySelector(".snowflake")!,
+    ).animationName,
+  }));
+  expect(snowStyle).toEqual({
+    position: "fixed",
+    zIndex: "2",
+    pointerEvents: "none",
+    animationName: "snowfall",
+  });
+
+  const theme = await page.evaluate(() => {
+    const styles = getComputedStyle(document.documentElement);
+    return {
+      background: styles.getPropertyValue("--background").trim(),
+      foreground: styles.getPropertyValue("--foreground").trim(),
+      card: styles.getPropertyValue("--cream").trim(),
+    };
+  });
+  expect(theme).toEqual({
+    background: "#f0b6f2",
+    foreground: "#241126",
+    card: "#fff9fd",
+  });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobileWidth = await page
-    .locator(".dancing-animal")
-    .first()
-    .evaluate((element) => parseFloat(getComputedStyle(element).width));
-  expect(mobileWidth).toBeGreaterThanOrEqual(28);
-  expect(mobileWidth).toBeLessThanOrEqual(34);
+  const mobileStyle = await spruces.first().evaluate((element) => ({
+    treeWidth: getComputedStyle(element).width,
+    animalWidth: getComputedStyle(
+      element.querySelector(".spruce-animal")!,
+    ).width,
+  }));
+  expect(mobileStyle.treeWidth).toBe("78px");
+  expect(mobileStyle.animalWidth).toBe("32px");
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(snowfall).toBeHidden();
 });
 
 test("opens a ready day, animates its door, and reveals the protected gift", async ({
@@ -165,7 +228,9 @@ test("opens a ready day, animates its door, and reveals the protected gift", asy
 
   await page.goto("/");
   await expect(page.getByTestId("calendar-day")).toHaveCount(24);
-  await clickCanvasDay(page, 1);
+  await page
+    .getByRole("button", { name: "Dzień 1, dostępne do otwarcia" })
+    .dispatchEvent("click");
 
   await expect(
     page.getByRole("button", { name: "Dzień 1, otwarte" }),
@@ -334,6 +399,7 @@ test("automatically verifies a Magic Link before returning home", async ({
   await expect(
     page.getByRole("heading", { name: "Link potwierdzony" }),
   ).toBeVisible();
+  await expect(page.locator(".snowfall .snowflake")).toHaveCount(72);
   await expect(page).toHaveURL("/");
   expect(verifyRequests).toBe(1);
 });

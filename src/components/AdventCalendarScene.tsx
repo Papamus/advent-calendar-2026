@@ -365,13 +365,13 @@ function Cabinet({
         <ambientLight intensity={0.75} />
         <directionalLight
           castShadow
-          color="#fff7fc"
-          intensity={2.4}
+          color="#fff9fd"
+          intensity={2.6}
           position={[-4, 7, 8]}
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
         />
-        <pointLight color="#f0d7b8" intensity={1.7} position={[0, 0.5, 5]} />
+        <pointLight color="#f0d7b8" intensity={1.9} position={[0, 0.5, 5]} />
 
         <RoundedBox
           args={[5.36, 6.62, 0.58]}
