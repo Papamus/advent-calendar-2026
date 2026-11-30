@@ -12,6 +12,7 @@ import type {
 
 interface AdventCalendarSceneProps {
   days: CalendarDayListResponse;
+  openingDay: number | null;
   onDayClick: (dayNumber: number) => void;
 }
 
@@ -168,6 +169,7 @@ function useWoodTextures(): WoodTextures {
 function Door({
   dayNumber,
   status,
+  isOpening,
   position,
   woodTexture,
   labelTexture,
@@ -177,6 +179,7 @@ function Door({
 }: {
   dayNumber: number;
   status: CalendarDayStatus;
+  isOpening: boolean;
   position: [number, number];
   woodTexture: THREE.CanvasTexture;
   labelTexture: THREE.CanvasTexture;
@@ -189,7 +192,7 @@ function Door({
 
   useFrame((_, delta) => {
     if (hingeRef.current) {
-      const target = status === "opened" ? -1.08 : 0;
+      const target = status === "opened" || isOpening ? -1.08 : 0;
       hingeRef.current.rotation.y = THREE.MathUtils.damp(
         hingeRef.current.rotation.y,
         target,
@@ -319,6 +322,7 @@ function Door({
 
 function Cabinet({
   days,
+  openingDay,
   onDayClick,
 }: AdventCalendarSceneProps) {
   const { size } = useThree();
@@ -477,6 +481,7 @@ function Cabinet({
             <Door
               key={day.dayNumber}
               dayNumber={day.dayNumber}
+              isOpening={openingDay === day.dayNumber}
               gestureRef={gestureRef}
               onDayClick={onDayClick}
               position={[x, y]}
@@ -494,6 +499,7 @@ function Cabinet({
 
 export default function AdventCalendarScene({
   days,
+  openingDay,
   onDayClick,
 }: AdventCalendarSceneProps) {
   return (
@@ -505,7 +511,7 @@ export default function AdventCalendarScene({
       orthographic
       shadows={{ type: THREE.PCFShadowMap }}
     >
-      <Cabinet days={days} onDayClick={onDayClick} />
+      <Cabinet days={days} openingDay={openingDay} onDayClick={onDayClick} />
       <OrbitControls
         enableDamping
         dampingFactor={0.08}

@@ -117,7 +117,11 @@ export function AdventCalendar3D({
       </div>
       {showScene ? (
         <SceneErrorBoundary onError={() => setSceneFailed(true)}>
-          <AdventCalendarScene days={days} onDayClick={handleDayClick} />
+          <AdventCalendarScene
+            days={days}
+            openingDay={openingDay}
+            onDayClick={handleDayClick}
+          />
         </SceneErrorBoundary>
       ) : null}
       <div

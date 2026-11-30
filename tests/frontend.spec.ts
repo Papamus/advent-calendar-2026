@@ -220,19 +220,30 @@ test("opens a ready day, animates its door, and reveals the protected gift", asy
   page,
 }) => {
   await mockCalendar(page, createCalendar({ 1: "ready" }));
-  await page.route("**/api/calendar/1/open", (route) =>
-    route.fulfill({
+  let releaseFirstOpenResponse: () => void = () => {};
+  const firstOpenResponse = new Promise<void>((resolve) => {
+    releaseFirstOpenResponse = resolve;
+  });
+  let openRequests = 0;
+  const giftResponse = {
+    dayNumber: 1,
+    status: "opened",
+    title: "Ciepły początek",
+    description: "Chwila tylko dla Ciebie.",
+    imageUrl: "/api/gifts/1/image",
+    openedAt: "2026-12-01T00:00:00.000Z",
+  };
+  await page.route("**/api/calendar/1/open", async (route) => {
+    openRequests += 1;
+    if (openRequests === 1) {
+      await firstOpenResponse;
+    }
+
+    await route.fulfill({
       status: 200,
-      json: {
-        dayNumber: 1,
-        status: "opened",
-        title: "Ciepły początek",
-        description: "Chwila tylko dla Ciebie.",
-        imageUrl: "/api/gifts/1/image",
-        openedAt: "2026-12-01T00:00:00.000Z",
-      },
-    }),
-  );
+      json: giftResponse,
+    });
+  });
   await page.route("**/api/gifts/1/image", (route) =>
     route.fulfill({
       status: 200,
@@ -243,14 +254,29 @@ test("opens a ready day, animates its door, and reveals the protected gift", asy
 
   await page.goto("/");
   await expect(page.getByTestId("calendar-day")).toHaveCount(24);
-  await page
-    .getByRole("button", { name: "Dzień 1, dostępne do otwarcia" })
-    .dispatchEvent("click");
+  const readyButton = page.getByRole("button", {
+    name: "Dzień 1, dostępne do otwarcia",
+  });
+  const openRequest = page.waitForRequest((request) =>
+    request.url().endsWith("/api/calendar/1/open"),
+  );
+  await readyButton.dispatchEvent("click");
+  await readyButton.dispatchEvent("click");
+  await openRequest;
+  await expect(
+    page.locator('[data-calendar-day="1"] .sr-only'),
+  ).toHaveText("Otwieranie okienka");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  expect(openRequests).toBe(1);
+
+  const firstResponseAt = Date.now();
+  releaseFirstOpenResponse();
 
   await expect(
     page.getByRole("button", { name: "Dzień 1, otwarte" }),
   ).toHaveAttribute("data-day-status", "opened");
   await expect(page.getByRole("dialog")).toBeVisible();
+  expect(Date.now() - firstResponseAt).toBeGreaterThanOrEqual(500);
   await expect(
     page.getByRole("heading", { name: "Ciepły początek" }),
   ).toBeVisible();
@@ -261,6 +287,14 @@ test("opens a ready day, animates its door, and reveals the protected gift", asy
 
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+
+  const reopenStartedAt = Date.now();
+  await page
+    .getByRole("button", { name: "Dzień 1, otwarte" })
+    .dispatchEvent("click");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  expect(Date.now() - reopenStartedAt).toBeGreaterThanOrEqual(180);
+  expect(openRequests).toBe(2);
 });
 
 test("locked days show a message and never call the open endpoint", async ({
